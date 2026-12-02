@@ -188,6 +188,20 @@ before any slot is retried, at exit 75 with the run recorded `skipped` in
 without spending a day's attempt or failing, so a closed archive leaves every
 row as it was and is asked once a run, not 144 times; `status.js` names one
 problem per failed stage, so a stage's page holds while another comes or goes.
+At 12:25 UTC on 2 Dec 2026 the box itself went dark: the dead-man's fetch
+answered HTTP 502 once and Cloudflare 530 (error 1033, no connected tunnel)
+from the next check on, the public address and the tailnet address both
+stopped answering ping and port 22 from the Mac and from the dead-man's
+machine alike, and that machine's sshd log holds the box's last login at
+12:24:32 UTC, one minute before.
+Hetzner's status feed listed no incident. Nothing of ours on the box can
+report that, which is what the dead-man is for: it paged `down` at urgent at
+12:27 UTC, two minutes in, and again at 18:27 UTC on its six-hour mark, as
+designed. Nothing of ours reaches a dark box either: it is a Hetzner dedicated
+server, no agent holds a Robot credential, and the `hcloud` context on the Mac
+is a Cloud project that does not contain it, so the hardware reset is a click
+of Xyra's in Hetzner Robot and the cause is read afterwards from the previous
+boot's journal (the Troubleshooting row below carries the steps).
 The reason is the record: in the two weeks to 19 Sept 2026 the old
 hash-of-the-whole-set rule sent about 150 pages (a false pair every night while
 the backup was mid-write, bursts every two minutes from a minute counter in the
@@ -858,6 +872,7 @@ the upstream reference site.
 | repair summary `archiveUnread: true`, actions `skipped: "archive unread"`, an `ingestion_runs` row `skipped` with `archiveUnavailable` | the archive refused a read (429, 5xx, the verified-session 403): the backfill exits 75 before deleting or writing anything and the repair skips the rest | nothing of the box's; the next run asks again. A 429 that outlives the gate was the box's own burst (144 reads from 18:50 UTC on 28 Oct 2026); the repair now asks once a run |
 | a day's metric rows gone, a zero `daily_metrics` row, after a repair that reported the day repaired | a backfill before 28 Oct 2026 cleared the range before reading and read nothing | main and military: `INSERT INTO concurrent_metrics (sampled_at, concurrent_count) SELECT observed_at, COUNT(*) FROM observations WHERE source = 'adsbx_heatmap' AND is_airborne = 1 AND observed_at >= '<day>' AND observed_at < '<day+1>' GROUP BY observed_at` and delete the day's `daily_metrics` row; untracked: `track_non_icao_hex.py --db data/ews-untracked.sqlite --start-date <day> --end-date <day+1> --metrics-only --write-concurrent-metrics --skip-download --cache-dir data/cache/adsbx_live` under the deploy flock (done 19:23 UTC on 28 Oct 2026) |
 | ntfy topic spammed | ntfy.sh topics are public-write | self-host ntfy with write auth; rotate topic |
+| the site answers Cloudflare 530 / error 1033, the off-box dead-man pages `down`, and `ssh xyra-dev-hetzner` and its tailnet address both time out from the Mac and from the dead-man's machine | the box itself is gone (kernel, hardware, power or its network port), not the tunnel or the server unit: cloudflared, the units and the timers are all on it (2 Dec 2026, 12:25 UTC, every path dark at once, last contact one minute before) | no agent rail reaches it: it is a Hetzner dedicated server, no agent holds a Robot credential, and the Mac's `hcloud` context is a Cloud project that does not hold it. Xyra runs the automatic hardware reset in Hetzner Robot (robot.hetzner.com → the server → Reset); if it does not answer within ten minutes, Robot's Rescue system and a hardware ticket. Once it answers: `npm run status`, `systemctl list-units 'warning-watch*' cloudflared ntfy`, `journalctl -b -1 -e` for the last lines before it fell; the dead-man sends its own recovery note |
 | `warning-watch-selftest.service: failed — check journalctl` | the nightly backtest violated a bound: the journal's `bounds` list names it (`ok: false`); a bound at `ok: null` was not assessed and its `skipped` says why. The business-jet run exits before the military run begins | read the bound's basis in § Instrument bounds: a code or data change pushed the detector out of spec, or (until 23 Nov 2026) a silent source drained the clock-anchored replay window (the warm bound on 21 Nov, the calibration ratio on 23 Nov). The unit clears at the next 01:40 UTC run or on `systemctl start warning-watch-selftest.service` |
 
 ## Known operational notes
