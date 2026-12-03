@@ -215,7 +215,11 @@ the first run after the address's day rolled at 07:04:57 UTC. Since then it
 publishes over IPv4, a visitor of its own, and records a refusal as
 `publishError` without losing the run; the machine's own spend (an
 `upstream-access-token`, or fewer local messages) is that side's to cut, not
-this repo's.
+this repo's. The fourth and fifth pages of the outage, at 13:07 and 19:09 UTC
+on 3 Dec (a run past each six-hour mark), went over IPv4 at the first attempt
+while the IPv6 address stood at 249 of 250 spent. At 19:20 UTC on 3 Dec the
+box was still dark, 31 hours in, no reset yet run, and Hetzner's status page
+named no Helsinki incident.
 Nothing of ours reaches a dark box either: it is a Hetzner dedicated
 server, no agent holds a Robot credential, and the `hcloud` context on the Mac
 is a Cloud project that does not contain it, so the hardware reset is a click
