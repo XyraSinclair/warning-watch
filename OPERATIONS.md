@@ -50,7 +50,14 @@ transition, again when a stall becomes an outage, every 6 hours while either
 holds, and sends one recovery note. The topic URL lives only in
 `~/.config/warning-watch/deadman.env` on that machine, never in this repo; the
 script and units are copied to `~/.local/lib/warning-watch-deadman/` and
-`~/.config/systemd/user/`. Proven 20 Sept 2026: two probes of a dead URL paged
+`~/.config/systemd/user/`. ntfy.sh meters an anonymous publisher at 250
+messages a rolling day per address (an IPv6 publisher by its /64), and the
+dead-man's machine spends its IPv6 address's day on its own ntfy server's
+upstream poll requests, so the page goes over IPv4, a visitor of its own that
+nothing else there publishes from; a publish ntfy.sh refuses leaves the paging
+state as it was, is recorded as `publishError` in the state file and the
+journal, fails the run, and is tried again two minutes on, so a page lands at
+the first accepted run (3 Dec 2026, below). Proven 20 Sept 2026: two probes of a dead URL paged
 inside a minute, the next live probe sent the recovery note. Its one true
 stall page so far was 01:11 UTC on 25 Oct 2026, the hour of the autumn
 fall-back: the box's clock is Europe/Berlin, every timer's `OnCalendar` was
@@ -197,7 +204,19 @@ machine alike, and that machine's sshd log holds the box's last login at
 Hetzner's status feed listed no incident. Nothing of ours on the box can
 report that, which is what the dead-man is for: it paged `down` at urgent at
 12:27 UTC, two minutes in, and again at 18:27 UTC on its six-hour mark, as
-designed. Nothing of ours reaches a dark box either: it is a Hetzner dedicated
+designed. The third page, due at 00:27 UTC on 3 Dec, landed at 07:05 UTC:
+ntfy.sh refused every two-minute attempt between with HTTP 429, the anonymous
+quota of 250 messages a rolling day for the publishing address spent by the
+machine's own ntfy server, which forwards a poll request to ntfy.sh for every
+local message (its journal: `Unable to publish poll request … HTTP 429`, 347
+in the 30 hours to 07:00 UTC); the dead-man then crashed in `page()` before
+writing its state, a twenty-line traceback on 194 runs, and the page went at
+the first run after the address's day rolled at 07:04:57 UTC. Since then it
+publishes over IPv4, a visitor of its own, and records a refusal as
+`publishError` without losing the run; the machine's own spend (an
+`upstream-access-token`, or fewer local messages) is that side's to cut, not
+this repo's.
+Nothing of ours reaches a dark box either: it is a Hetzner dedicated
 server, no agent holds a Robot credential, and the `hcloud` context on the Mac
 is a Cloud project that does not contain it, so the hardware reset is a click
 of Xyra's in Hetzner Robot and the cause is read afterwards from the previous
@@ -873,6 +892,7 @@ the upstream reference site.
 | a day's metric rows gone, a zero `daily_metrics` row, after a repair that reported the day repaired | a backfill before 28 Oct 2026 cleared the range before reading and read nothing | main and military: `INSERT INTO concurrent_metrics (sampled_at, concurrent_count) SELECT observed_at, COUNT(*) FROM observations WHERE source = 'adsbx_heatmap' AND is_airborne = 1 AND observed_at >= '<day>' AND observed_at < '<day+1>' GROUP BY observed_at` and delete the day's `daily_metrics` row; untracked: `track_non_icao_hex.py --db data/ews-untracked.sqlite --start-date <day> --end-date <day+1> --metrics-only --write-concurrent-metrics --skip-download --cache-dir data/cache/adsbx_live` under the deploy flock (done 19:23 UTC on 28 Oct 2026) |
 | ntfy topic spammed | ntfy.sh topics are public-write | self-host ntfy with write auth; rotate topic |
 | the site answers Cloudflare 530 / error 1033, the off-box dead-man pages `down`, and `ssh xyra-dev-hetzner` and its tailnet address both time out from the Mac and from the dead-man's machine | the box itself is gone (kernel, hardware, power or its network port), not the tunnel or the server unit: cloudflared, the units and the timers are all on it (2 Dec 2026, 12:25 UTC, every path dark at once, last contact one minute before) | no agent rail reaches it: it is a Hetzner dedicated server, no agent holds a Robot credential, and the Mac's `hcloud` context is a Cloud project that does not hold it. Xyra runs the automatic hardware reset in Hetzner Robot (robot.hetzner.com → the server → Reset); if it does not answer within ten minutes, Robot's Rescue system and a hardware ticket. Once it answers: `npm run status`, `systemctl list-units 'warning-watch*' cloudflared ntfy`, `journalctl -b -1 -e` for the last lines before it fell; the dead-man sends its own recovery note |
+| `warning-watch-deadman.service` on the dead-man's machine exits 1 and its state file carries `publishError` (`HTTP 429: limit reached: …`; before 3 Dec 2026 a `urllib.error.HTTPError: HTTP Error 429` traceback), and a page due lands late | ntfy.sh's anonymous quota, 250 messages a rolling day per publishing address, is spent: on 2–3 Dec 2026 by that machine's own ntfy server, which forwards a poll request upstream for every local message | from that machine, `curl -4 -sS https://ntfy.sh/v1/account` and `curl -6 -sS https://ntfy.sh/v1/account` show each address's `stats.messages`, `messages_remaining` and `reset_at`; the dead-man publishes over IPv4 and tries again every run, so the page lands at the first accepted run; if the IPv4 address is spent too, something new publishes from it: find that before changing the dead-man |
 | `warning-watch-selftest.service: failed — check journalctl` | the nightly backtest violated a bound: the journal's `bounds` list names it (`ok: false`); a bound at `ok: null` was not assessed and its `skipped` says why. The business-jet run exits before the military run begins | read the bound's basis in § Instrument bounds: a code or data change pushed the detector out of spec, or (until 23 Nov 2026) a silent source drained the clock-anchored replay window (the warm bound on 21 Nov, the calibration ratio on 23 Nov). The unit clears at the next 01:40 UTC run or on `systemctl start warning-watch-selftest.service` |
 
 ## Known operational notes
