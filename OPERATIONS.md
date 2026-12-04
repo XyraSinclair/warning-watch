@@ -215,10 +215,9 @@ the first run after the address's day rolled at 07:04:57 UTC. Since then it
 publishes over IPv4, a visitor of its own, and records a refusal as
 `publishError` without losing the run; the machine's own spend (an
 `upstream-access-token`, or fewer local messages) is that side's to cut, not
-this repo's. The fourth, fifth and sixth pages of the outage, at 13:07 and
-19:09 UTC on 3 Dec and 01:09 UTC on 4 Dec (a run past each six-hour mark),
-went over IPv4 at the first attempt while the IPv6 address stood at its 250
-spent. Three page chats over 37 hours read the box as dead and named Xyra's
+this repo's. The fourth to seventh pages of the outage, at 13:07 and 19:09 UTC on
+3 Dec and 01:09 and 07:11 UTC on 4 Dec (a run past each six-hour mark), went
+over IPv4 at the first attempt while the IPv6 address stood at its 250 spent. Three page chats over 37 hours read the box as dead and named Xyra's
 hardware reset as the step; the fourth, at 01:15 UTC on 4 Dec, traced the
 route: from the dead-man's machine the path to 157.180.108.102 ends at
 `blocked.hetzner.com` (88.198.252.94), one hop past `core32.hel1.hetzner.com`,
@@ -228,7 +227,8 @@ says "If the traceroute ends at blocked.hetzner.com, then we have locked the
 server". So the box, in HEL1-DC9, is most likely running with its address
 routed to Hetzner's sink, which also drops cloudflared's and Tailscale's
 outbound sessions since no reply reaches it, and a hardware reset changes
-nothing. Hetzner mails the reason to the account's address with a locking ID
+nothing; at 07:15 UTC on 4 Dec, 43 hours in, the trace read the same. Hetzner
+mails the reason to the account's address with a locking ID
 in the subject (non-payment; abuse; network: attacks from or on the server,
 scans, a misconfiguration, an open reflector), and the unlock is requested in
 Robot (user icon, Support, Unlock, that ID) once the cause is fixed. No agent
