@@ -215,16 +215,26 @@ the first run after the address's day rolled at 07:04:57 UTC. Since then it
 publishes over IPv4, a visitor of its own, and records a refusal as
 `publishError` without losing the run; the machine's own spend (an
 `upstream-access-token`, or fewer local messages) is that side's to cut, not
-this repo's. The fourth and fifth pages of the outage, at 13:07 and 19:09 UTC
-on 3 Dec (a run past each six-hour mark), went over IPv4 at the first attempt
-while the IPv6 address stood at 249 of 250 spent. At 19:20 UTC on 3 Dec the
-box was still dark, 31 hours in, no reset yet run, and Hetzner's status page
-named no Helsinki incident.
-Nothing of ours reaches a dark box either: it is a Hetzner dedicated
-server, no agent holds a Robot credential, and the `hcloud` context on the Mac
-is a Cloud project that does not contain it, so the hardware reset is a click
-of Xyra's in Hetzner Robot and the cause is read afterwards from the previous
-boot's journal (the Troubleshooting row below carries the steps).
+this repo's. The fourth, fifth and sixth pages of the outage, at 13:07 and
+19:09 UTC on 3 Dec and 01:09 UTC on 4 Dec (a run past each six-hour mark),
+went over IPv4 at the first attempt while the IPv6 address stood at its 250
+spent. Three page chats over 37 hours read the box as dead and named Xyra's
+hardware reset as the step; the fourth, at 01:15 UTC on 4 Dec, traced the
+route: from the dead-man's machine the path to 157.180.108.102 ends at
+`blocked.hetzner.com` (88.198.252.94), one hop past `core32.hel1.hetzner.com`,
+while every neighbour in 157.180.108.0/24 answers through
+`ex9k1.dc9.hel1.hetzner.com`, and Hetzner's guideline for locked products
+says "If the traceroute ends at blocked.hetzner.com, then we have locked the
+server". So the box, in HEL1-DC9, is most likely running with its address
+routed to Hetzner's sink, which also drops cloudflared's and Tailscale's
+outbound sessions since no reply reaches it, and a hardware reset changes
+nothing. Hetzner mails the reason to the account's address with a locking ID
+in the subject (non-payment; abuse; network: attacks from or on the server,
+scans, a misconfiguration, an open reflector), and the unlock is requested in
+Robot (user icon, Support, Unlock, that ID) once the cause is fixed. No agent
+holds a Robot credential or reads that mailbox, so that step is Xyra's (the
+Troubleshooting row below carries the steps and the trace that tells a lock
+from a dead box).
 The reason is the record: in the two weeks to 19 Sept 2026 the old
 hash-of-the-whole-set rule sent about 150 pages (a false pair every night while
 the backup was mid-write, bursts every two minutes from a minute counter in the
@@ -895,7 +905,7 @@ the upstream reference site.
 | repair summary `archiveUnread: true`, actions `skipped: "archive unread"`, an `ingestion_runs` row `skipped` with `archiveUnavailable` | the archive refused a read (429, 5xx, the verified-session 403): the backfill exits 75 before deleting or writing anything and the repair skips the rest | nothing of the box's; the next run asks again. A 429 that outlives the gate was the box's own burst (144 reads from 18:50 UTC on 28 Oct 2026); the repair now asks once a run |
 | a day's metric rows gone, a zero `daily_metrics` row, after a repair that reported the day repaired | a backfill before 28 Oct 2026 cleared the range before reading and read nothing | main and military: `INSERT INTO concurrent_metrics (sampled_at, concurrent_count) SELECT observed_at, COUNT(*) FROM observations WHERE source = 'adsbx_heatmap' AND is_airborne = 1 AND observed_at >= '<day>' AND observed_at < '<day+1>' GROUP BY observed_at` and delete the day's `daily_metrics` row; untracked: `track_non_icao_hex.py --db data/ews-untracked.sqlite --start-date <day> --end-date <day+1> --metrics-only --write-concurrent-metrics --skip-download --cache-dir data/cache/adsbx_live` under the deploy flock (done 19:23 UTC on 28 Oct 2026) |
 | ntfy topic spammed | ntfy.sh topics are public-write | self-host ntfy with write auth; rotate topic |
-| the site answers Cloudflare 530 / error 1033, the off-box dead-man pages `down`, and `ssh xyra-dev-hetzner` and its tailnet address both time out from the Mac and from the dead-man's machine | the box itself is gone (kernel, hardware, power or its network port), not the tunnel or the server unit: cloudflared, the units and the timers are all on it (2 Dec 2026, 12:25 UTC, every path dark at once, last contact one minute before) | no agent rail reaches it: it is a Hetzner dedicated server, no agent holds a Robot credential, and the Mac's `hcloud` context is a Cloud project that does not hold it. Xyra runs the automatic hardware reset in Hetzner Robot (robot.hetzner.com → the server → Reset); if it does not answer within ten minutes, Robot's Rescue system and a hardware ticket. Once it answers: `npm run status`, `systemctl list-units 'warning-watch*' cloudflared ntfy`, `journalctl -b -1 -e` for the last lines before it fell; the dead-man sends its own recovery note |
+| the site answers Cloudflare 530 / error 1033, the off-box dead-man pages `down`, and `ssh xyra-dev-hetzner` and its tailnet address both time out from the Mac and from the dead-man's machine | either Hetzner has locked the server and routes its address to a sink, or the box itself is gone (kernel, hardware, power or its network port); not the tunnel or the server unit, which are on the box, and the two look the same from outside. A traceroute tells them apart: from the dead-man's machine, `mtr -r -c 2 -w -m 14 157.180.108.102`. Ending at `blocked.hetzner.com` (88.198.252.94, one hop past `core32.hel1.hetzner.com`) is a lock, in Hetzner's own words; reaching `ex9k1.dc9.hel1.hetzner.com` and stopping is the box or its port, since its neighbours in 157.180.108.0/24 answer through that switch (2 Dec 2026, 12:25 UTC, every path dark at once, last contact one minute before; the lock was read from the trace on 4 Dec, 37 hours and three chats later) | no agent rail reaches either: it is a Hetzner dedicated server, no agent holds a Robot credential or reads the account's mailbox, and the Mac's `hcloud` context is a Cloud project that does not hold it. Lock: Hetzner's email to the account's address names the reason and a locking ID in its subject (non-payment; abuse; network: attacks from or on the server, scans, a misconfiguration, an open reflector); Xyra fixes the cause, then in Robot: user icon → Support → Unlock → that ID, one request only; `Servers` → `Server locking` may offer an IP whitelist to reach the box meanwhile. A hardware reset does nothing against a lock. Dead box: Xyra runs the automatic hardware reset in Robot (robot.hetzner.com → the server → Reset); if it does not answer within ten minutes, Robot's Rescue system and a hardware ticket. Once it answers either way: `npm run status`, `systemctl list-units 'warning-watch*' cloudflared ntfy`, then `journalctl -b -1 -e` for the last lines before a dead box fell, or `journalctl --since '2026-12-02 12:00 UTC'` for what a locked box was doing around 12:24 UTC; the dead-man sends its own recovery note |
 | `warning-watch-deadman.service` on the dead-man's machine exits 1 and its state file carries `publishError` (`HTTP 429: limit reached: …`; before 3 Dec 2026 a `urllib.error.HTTPError: HTTP Error 429` traceback), and a page due lands late | ntfy.sh's anonymous quota, 250 messages a rolling day per publishing address, is spent: on 2–3 Dec 2026 by that machine's own ntfy server, which forwards a poll request upstream for every local message | from that machine, `curl -4 -sS https://ntfy.sh/v1/account` and `curl -6 -sS https://ntfy.sh/v1/account` show each address's `stats.messages`, `messages_remaining` and `reset_at`; the dead-man publishes over IPv4 and tries again every run, so the page lands at the first accepted run; if the IPv4 address is spent too, something new publishes from it: find that before changing the dead-man |
 | `warning-watch-selftest.service: failed — check journalctl` | the nightly backtest violated a bound: the journal's `bounds` list names it (`ok: false`); a bound at `ok: null` was not assessed and its `skipped` says why. The business-jet run exits before the military run begins | read the bound's basis in § Instrument bounds: a code or data change pushed the detector out of spec, or (until 23 Nov 2026) a silent source drained the clock-anchored replay window (the warm bound on 21 Nov, the calibration ratio on 23 Nov). The unit clears at the next 01:40 UTC run or on `systemctl start warning-watch-selftest.service` |
 
