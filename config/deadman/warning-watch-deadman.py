@@ -5,8 +5,9 @@ The box's own watchdog cannot report the box being gone. This runs on another
 machine every two minutes, fetches the public status, and pages a public
 ntfy.sh topic. It names two conditions and never calls one by the other's name.
 
-Down: the site does not answer. Two consecutive fetch failures (a single
-failure is the network), a non-200, or an unparseable payload. Urgent.
+Down: the site does not answer. Three consecutive fetch failures, non-200s or
+unparseable payloads (one is the network; two in a row have been Cloudflare
+520s that cleared by the third run, 5 and 8 Dec 2026). Urgent.
 
 Stalled: the site answers and its newest aircraft refresh pass is more than
 STALE_MINUTES old. A pass starts every two minutes and stamps itself whether
@@ -45,7 +46,7 @@ NTFY_URL = os.environ.get("DEADMAN_NTFY_URL", "").strip()
 STATE_PATH = os.environ.get("DEADMAN_STATE", os.path.expanduser("~/.local/state/warning-watch-deadman.json"))
 SAMPLE_MINUTES = 2  # warning-watch-refresh.timer
 STALE_MINUTES = 14
-FAILURES_TO_PAGE = 2
+FAILURES_TO_PAGE = 3
 REPAGE_HOURS = 6
 
 
